@@ -90,6 +90,22 @@ class OpenAIProvider(LLMProvider):
                     ("human", human_prompt),
                 ]
             )
+            print("ORIGINAL ANSWER:", response.answer)
+            print("ORIGINAL CITATIONS:",[
+              {
+                "citation_id": c.citation_id,
+                "source_id": c.source_id,
+                "claim": c.claim,
+                "evidence": c.evidence,
+              }
+               for c in response.citations
+              ]
+            )
+            print("AVAILABLE SOURCE POSITIONS:",{
+              source["source_id"]: index
+              for index, source in enumerate(sources, start=1)
+               }
+            )
             if response is None:
                 raise ProviderError("Failed to generate the research answer.")
             if not isinstance(response, ResearchAnswerOutput):
