@@ -113,7 +113,7 @@ class OpenAIProvider(LLMProvider):
                 continue
             seen_ids.add(position)
             normalized_citations.append(citation.model_copy(update={"citation_id": position}))
-            return response.model_copy( update={"citations": normalized_citations})
+        return response.model_copy( update={"citations": normalized_citations})
 
         
     
