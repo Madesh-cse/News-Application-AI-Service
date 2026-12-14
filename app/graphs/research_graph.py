@@ -44,10 +44,6 @@ def build_research_graph():
     graph.add_edge("analyze_query","retrieve_internal",)
     graph.add_edge("analyze_query","retrieve_web",)
 
-    # Fan-in: wait for both retrieval nodes
-    graph.add_edge( "retrieve_internal","merge_results", )
-    graph.add_edge("retrieve_web","merge_results",)
-
     # Merge and evaluate
     graph.add_edge("retrieve_internal", "merge_results")
     graph.add_edge("retrieve_web", "merge_results")
