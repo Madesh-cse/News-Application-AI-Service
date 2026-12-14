@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 from langchain_openai import ChatOpenAI
 from app.core.config import settings
@@ -110,14 +111,26 @@ class OpenAIProvider(LLMProvider):
           for index, source in enumerate(sources, start=1)
         }
         normalized_citations = []
+        citation_id_mapping = {}
         seen_ids = set()
         for citation in response.citations:
+            original_id = citation.citation_id
             position = source_positions.get(citation.source_id)
             if position is None or position in seen_ids:
                 continue
             seen_ids.add(position)
+            citation_id_mapping[original_id] = position
             normalized_citations.append(citation.model_copy(update={"citation_id": position}))
-        return response.model_copy( update={"citations": normalized_citations})
+            
+            # Update citation markers in the answer
+            def replace_citation(match):
+                original_id = int(match.group(1))
+                new_id = citation_id_mapping.get(original_id)
+                if new_id is None:
+                    return match.group(0)
+                return f"[{new_id}]"
+            normalized_answer = re.sub( r"\[(\d+)\]",replace_citation,response.answer,)
+            return response.model_copy( update={"answer": normalized_answer,"citations": normalized_citations})
 
         
     
