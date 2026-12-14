@@ -93,7 +93,11 @@ class OpenAIProvider(LLMProvider):
                 raise ProviderError("Failed to generate the research answer.")
             if not isinstance(response, ResearchAnswerOutput):
                 raise ProviderError("Failed to parse the research answer output.")
-            return  self.normalize_citations(response, sources)
+            normalized_response = self.normalize_citations(response, sources)
+            print("ANSWER CITATIONS:", normalized_response.answer)
+            print("NORMALIZED CITATION IDS:",[c.citation_id for c in normalized_response.citations])
+            print("SOURCE IDS:",[s["source_id"] for s in sources])
+            return normalized_response
         except ProviderError:
             raise
         except Exception as exc:
