@@ -59,6 +59,16 @@ class OpenAIProvider(LLMProvider):
                 "exist, and only cite a source for something it "
                 "actually says. Do not add a references list or "
                 "write URLs or source IDs in the answer text.\n\n"
+                
+                "IMPORTANT CITATION RULES:\n"
+                "1. citation_id must equal the source position used in the answer.\n"
+                "2. source_id must exactly match the corresponding source_id.\n"
+                "3. If the answer contains [5], the citation object "
+                "must have citation_id 5.\n"
+                "4. Every citation object must correspond to a source "
+                "actually referenced in the answer.\n"
+                "5. Never generate arbitrary citation IDs.\n"
+                "6. Do not generate citations for unused sources.\n\n"
 
                 "Be accurate and neutral: lead with the most "
                 "important fact, use exact names, figures, and "
@@ -83,11 +93,29 @@ class OpenAIProvider(LLMProvider):
                 raise ProviderError("Failed to generate the research answer.")
             if not isinstance(response, ResearchAnswerOutput):
                 raise ProviderError("Failed to parse the research answer output.")
-            return response
+            return  self.normalize_citations(response, sources)
         except ProviderError:
             raise
         except Exception as exc:
             raise ProviderError(f"Error occurred while generating research answer: {exc}") from exc
+        
+    def normalize_citations(self, response: ResearchAnswerOutput, sources: list[dict[str, Any]],)-> ResearchAnswerOutput:
+        # Map source IDs to their 1-based positions
+        source_positions = {
+          source["source_id"]: index
+          for index, source in enumerate(sources, start=1)
+        }
+        normalized_citations = []
+        seen_ids = set()
+        for citation in response.citations:
+            position = source_positions.get(citation.source_id)
+            if position is None or position in seen_ids:
+                continue
+            seen_ids.add(position)
+            normalized_citations.append(citation.model_copy(update={"citation_id": position}))
+            return response.model_copy( update={"citations": normalized_citations})
+
+        
     
     async def match_topics(self,article: dict[str, Any],topics: list[dict[str, Any]],) -> TopicMatchResponse:
         if not topics:

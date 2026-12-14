@@ -7,7 +7,7 @@ async def merge_retrieval_results(state: ResearchState)-> dict:
     web_sources = state.get("web_sources", [])
     combined_sources = internal_sources + web_sources
     return {
-        "source": combined_sources
+        "sources": combined_sources
     }
     
 MAX_RESEARCH_RETRIES = 1
