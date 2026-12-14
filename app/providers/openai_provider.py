@@ -61,15 +61,19 @@ class OpenAIProvider(LLMProvider):
                 "actually says. Do not add a references list or "
                 "write URLs or source IDs in the answer text.\n\n"
                 
-                "IMPORTANT CITATION RULES:\n"
-                "1. citation_id must equal the source position used in the answer.\n"
-                "2. source_id must exactly match the corresponding source_id.\n"
-                "3. If the answer contains [5], the citation object "
-                "must have citation_id 5.\n"
-                "4. Every citation object must correspond to a source "
-                "actually referenced in the answer.\n"
-                "5. Never generate arbitrary citation IDs.\n"
-                "6. Do not generate citations for unused sources.\n\n"
+                
+                "CITATION RULES:\n"
+                "1. Every citation marker in the answer must have "
+                "a corresponding citation object.\n"
+                "2. The citation_id must exactly match the number "
+                "used in the answer marker.\n"
+                "3. The source_id must exactly match a supplied source_id.\n"
+                "4. Every citation must contain a relevant claim "
+                "and supporting evidence.\n"
+                "5. Use unique citation IDs.\n"
+                "6. Do not generate citations that are not referenced "
+                "in the answer.\n"
+                "7. Do not invent source IDs or citation IDs.\n\n"
 
                 "Be accurate and neutral: lead with the most "
                 "important fact, use exact names, figures, and "
@@ -114,7 +118,7 @@ class OpenAIProvider(LLMProvider):
             print("ANSWER CITATIONS:", normalized_response.answer)
             print("NORMALIZED CITATION IDS:",[c.citation_id for c in normalized_response.citations])
             print("SOURCE IDS:",[s["source_id"] for s in sources])
-            return normalized_response
+            return response
         except ProviderError:
             raise
         except Exception as exc:
