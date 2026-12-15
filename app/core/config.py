@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     ENVIRONMENT: str = "development"
     OPENAI_API_KEY: str | None = None
-    OPENAI_MODEL: str = "gpt-5.4-mini"
+    OPENAI_MODEL: str = "gpt-5.6-luna"
     TAVILY_API_KEY: str
     model_config = SettingsConfigDict(
         env_file=".env",
