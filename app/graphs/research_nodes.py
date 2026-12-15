@@ -456,6 +456,12 @@ async def verify_research_citations(state: ResearchState,) -> dict[str, Any]:
         raise ProviderError("Answer output is missing during citation verification.")
     answer = answer_output.answer
     citations = answer_output.citations
+    answer_citation_ids = {int(match)for match in re.findall(r"\[(\d+)\]", answer)}
+    citation_ids = [citation.citation_id for citation in citations]
+    print("VERIFIER ANSWER:", repr(answer))
+    print("VERIFIER ANSWER IDS:", sorted(answer_citation_ids))
+    print("VERIFIER CITATION IDS:", citation_ids)
+    print("VERIFIER UNUSED IDS:",sorted(set(citation_ids) - answer_citation_ids))
     # Build a set of valid source IDs.
     valid_source_ids = {source.source_id for source in sources}
     errors: list[str] = []
